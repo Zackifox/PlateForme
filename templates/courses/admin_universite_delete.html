@@ -1,0 +1,130 @@
+<!-- templates/courses/admin_universite_delete.html -->
+{% extends 'base.html' %}
+
+{% block title %}Supprimer université - Admin{% endblock %}
+
+{% block breadcrumb %}
+<div class="container mt-3">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'courses:home' %}">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'courses:admin_dashboard' %}">Admin</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'courses:admin_universite_list' %}">Universités</a></li>
+            <li class="breadcrumb-item active">Supprimer</li>
+        </ol>
+    </nav>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Supprimer l'université</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h5><i class="bi bi-warning"></i> Attention !</h5>
+                        <p class="mb-0">Vous êtes sur le point de supprimer l'université <strong>"{{ universite.nom }}"</strong>.</p>
+                        <p class="mb-0">Cette action supprimera également toutes les filières, niveaux et cours associés.</p>
+                        <p class="mb-0"><strong>Cette action est irréversible.</strong></p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5>Informations de l'université :</h5>
+                        <ul class="list-unstyled">
+                            <li><strong>Nom :</strong> {{ universite.nom }}</li>
+                            {% if universite.description %}
+                                <li><strong>Description :</strong> {{ universite.description|truncatewords:20 }}</li>
+                            {% endif %}
+                            <li><strong>Filières :</strong> {{ universite.filieres.count }}</li>
+                            <li><strong>Créée le :</strong> {{ universite.created_at|date:"d F Y" }}</li>
+                        </ul>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="{% url 'courses:admin_universite_list' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Confirmer la suppression
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<!-- templates/courses/admin_cours_delete.html -->
+{% extends 'base.html' %}
+
+{% block title %}Supprimer cours - Admin{% endblock %}
+
+{% block breadcrumb %}
+<div class="container mt-3">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'courses:home' %}">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'courses:admin_dashboard' %}">Admin</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'courses:admin_cours_list' %}">Cours</a></li>
+            <li class="breadcrumb-item active">Supprimer</li>
+        </ol>
+    </nav>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Supprimer le cours</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h5><i class="bi bi-warning"></i> Attention !</h5>
+                        <p class="mb-0">Vous êtes sur le point de supprimer le cours <strong>"{{ cours.titre }}"</strong>.</p>
+                        <p class="mb-0">Cette action supprimera également le fichier associé et tous les favoris.</p>
+                        <p class="mb-0"><strong>Cette action est irréversible.</strong></p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5>Informations du cours :</h5>
+                        <ul class="list-unstyled">
+                            <li><strong>Titre :</strong> {{ cours.titre }}</li>
+                            <li><strong>Université :</strong> {{ cours.niveau.filiere.universite.nom }}</li>
+                            <li><strong>Filière :</strong> {{ cours.niveau.filiere.nom }}</li>
+                            <li><strong>Niveau :</strong> {{ cours.niveau.get_nom_display }}</li>
+                            {% if cours.professeur %}
+                                <li><strong>Professeur :</strong> {{ cours.professeur }}</li>
+                            {% endif %}
+                            <li><strong>Téléchargements :</strong> {{ cours.nombre_telechargements }}</li>
+                            <li><strong>Ajouté le :</strong> {{ cours.created_at|date:"d F Y" }}</li>
+                        </ul>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="{% url 'courses:admin_cours_list' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Confirmer la suppression
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

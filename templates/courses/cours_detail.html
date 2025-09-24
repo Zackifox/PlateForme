@@ -1,0 +1,157 @@
+<!-- templates/courses/cours_detail.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ cours.titre }} - UETT Plateforme{% endblock %}
+
+{% block breadcrumb %}
+<div class="container mt-3">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'courses:home' %}">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'courses:universite_list' %}">Universités</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'courses:universite_detail' cours.niveau.filiere.universite.pk %}">{{ cours.niveau.filiere.universite.nom }}</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'courses:filiere_detail' cours.niveau.filiere.pk %}">{{ cours.niveau.filiere.nom }}</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'courses:niveau_detail' cours.niveau.pk %}">{{ cours.niveau.get_nom_display }}</a></li>
+            <li class="breadcrumb-item active">{{ cours.titre }}</li>
+        </ol>
+    </nav>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h1 class="h3 mb-2">{{ cours.titre }}</h1>
+                            <p class="text-muted mb-0">
+                                {{ cours.niveau.filiere.universite.nom }} > 
+                                {{ cours.niveau.filiere.nom }} > 
+                                {{ cours.niveau.get_nom_display }}
+                            </p>
+                        </div>
+                        <div class="text-center">
+                            {% if cours.type_fichier == 'PDF' %}
+                                <i class="bi bi-file-earmark-pdf text-danger" style="font-size: 3rem;"></i>
+                            {% elif cours.type_fichier == 'DOC' %}
+                                <i class="bi bi-file-earmark-word text-primary" style="font-size: 3rem;"></i>
+                            {% elif cours.type_fichier == 'PPT' %}
+                                <i class="bi bi-file-earmark-ppt text-warning" style="font-size: 3rem;"></i>
+                            {% else %}
+                                <i class="bi bi-file-earmark text-secondary" style="font-size: 3rem;"></i>
+                            {% endif %}
+                            <div class="small text-muted mt-1">{{ cours.get_type_fichier_display }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Description</h5>
+                            <p>{{ cours.description|linebreaks }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Informations</h5>
+                            <ul class="list-unstyled">
+                                {% if cours.professeur %}
+                                    <li><strong>Professeur:</strong> {{ cours.professeur }}</li>
+                                {% endif %}
+                                {% if cours.auteur %}
+                                    <li><strong>Auteur:</strong> {{ cours.auteur }}</li>
+                                {% endif %}
+                                {% if cours.semestre %}
+                                    <li><strong>Semestre:</strong> {{ cours.semestre }}</li>
+                                {% endif %}
+                                {% if cours.annee_academique %}
+                                    <li><strong>Année:</strong> {{ cours.annee_academique }}</li>
+                                {% endif %}
+                                <li><strong>Taille:</strong> {{ cours.get_taille_fichier_mb }} MB</li>
+                                <li><strong>Téléchargements:</strong> {{ cours.nombre_telechargements }}</li>
+                                <li><strong>Ajouté le:</strong> {{ cours.created_at|date:"d F Y" }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="{% url 'courses:telecharger_cours' cours.pk %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-download"></i> Télécharger
+                        </a>
+                        
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'courses:toggle_favoris' cours.pk %}" class="btn btn-outline-danger">
+                                {% if is_favoris %}
+                                    <i class="bi bi-heart-fill"></i> Retirer des favoris
+                                {% else %}
+                                    <i class="bi bi-heart"></i> Ajouter aux favoris
+                                {% endif %}
+                            </a>
+                        {% endif %}
+                        
+                        <button class="btn btn-outline-secondary" onclick="partager()">
+                            <i class="bi bi-share"></i> Partager
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            {% if cours_similaires %}
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Cours similaires</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for cours_sim in cours_similaires %}
+                            <div class="d-flex mb-3">
+                                <div class="me-3">
+                                    {% if cours_sim.type_fichier == 'PDF' %}
+                                        <i class="bi bi-file-earmark-pdf text-danger"></i>
+                                    {% elif cours_sim.type_fichier == 'DOC' %}
+                                        <i class="bi bi-file-earmark-word text-primary"></i>
+                                    {% elif cours_sim.type_fichier == 'PPT' %}
+                                        <i class="bi bi-file-earmark-ppt text-warning"></i>
+                                    {% else %}
+                                        <i class="bi bi-file-earmark text-secondary"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">
+                                        <a href="{% url 'courses:cours_detail' cours_sim.pk %}" class="text-decoration-none">
+                                            {{ cours_sim.titre|truncatewords:5 }}
+                                        </a>
+                                    </h6>
+                                    <small class="text-muted">
+                                        <i class="bi bi-download"></i> {{ cours_sim.nombre_telechargements }}
+                                    </small>
+                                </div>
+                            </div>
+                            {% if not forloop.last %}<hr class="my-2">{% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function partager() {
+    if (navigator.share) {
+        navigator.share({
+            title: '{{ cours.titre }}',
+            text: '{{ cours.description|truncatewords:20 }}',
+            url: window.location.href
+        });
+    } else {
+        // Fallback pour les navigateurs qui ne supportent pas l'API Share
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            alert('Lien copié dans le presse-papier !');
+        });
+    }
+}
+</script>
+{% endblock %}

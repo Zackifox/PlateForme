@@ -1,0 +1,181 @@
+<!-- templates/courses/admin_cours_list.html -->
+{% extends 'base.html' %}
+
+{% block title %}Gestion des cours - Admin{% endblock %}
+
+{% block breadcrumb %}
+<div class="container mt-3">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'courses:home' %}">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'courses:admin_dashboard' %}">Admin</a></li>
+            <li class="breadcrumb-item active">Gestion des cours</li>
+        </ol>
+    </nav>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+        <h1 class="h2"><i class="bi bi-journal-text"></i> Gestion des cours</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{% url 'courses:admin_cours_add' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Ajouter un cours
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-6">
+                    <input type="text" class="form-control" name="search" 
+                           placeholder="Rechercher par titre, description ou professeur..." 
+                           value="{{ search }}">
+                </div>
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+                        <option value="">Tous les statuts</option>
+                        <option value="active" {% if status == 'active' %}selected{% endif %}>Actifs</option>
+                        <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactifs</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="bi bi-search"></i> Filtrer
+                    </button>
+                    <a href="{% url 'courses:admin_cours_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Liste des cours -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Titre</th>
+                            <th>Université</th>
+                            <th>Filière</th>
+                            <th>Niveau</th>
+                            <th>Type</th>
+                            <th>Téléchargements</th>
+                            <th>Statut</th>
+                            <th>Date</th>
+                            <th width="200">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cours in cours %}
+                            <tr>
+                                <td>
+                                    <strong>{{ cours.titre|truncatewords:5 }}</strong>
+                                    {% if cours.professeur %}
+                                        <br><small class="text-muted">Par {{ cours.professeur }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>{{ cours.niveau.filiere.universite.nom|truncatewords:3 }}</td>
+                                <td>{{ cours.niveau.filiere.nom|truncatewords:2 }}</td>
+                                <td>{{ cours.niveau.get_nom_display }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if cours.type_fichier == 'PDF' %}bg-danger
+                                        {% elif cours.type_fichier == 'DOC' %}bg-primary
+                                        {% elif cours.type_fichier == 'PPT' %}bg-warning
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ cours.type_fichier }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ cours.nombre_telechargements }}</span>
+                                </td>
+                                <td>
+                                    {% if cours.is_active %}
+                                        <span class="badge bg-success">Actif</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactif</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ cours.created_at|date:"d/m/Y" }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="{% url 'courses:cours_detail' cours.pk %}" 
+                                           class="btn btn-outline-primary" title="Voir">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="{% url 'courses:admin_cours_edit' cours.pk %}" 
+                                           class="btn btn-outline-warning" title="Modifier">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a href="{% url 'courses:admin_cours_delete' cours.pk %}" 
+                                           class="btn btn-outline-danger" title="Supprimer"
+                                           onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce cours ?')">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="9" class="text-center py-4">
+                                    <i class="bi bi-journal-text display-1 text-muted"></i>
+                                    <h4 class="mt-3">Aucun cours trouvé</h4>
+                                    <p class="text-muted">Commencez par ajouter votre premier cours</p>
+                                    <a href="{% url 'courses:admin_cours_add' %}" class="btn btn-primary">
+                                        <i class="bi bi-plus-circle"></i> Ajouter un cours
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if cours.has_other_pages %}
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if cours.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ cours.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}">
+                                    Précédent
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in cours.paginator.page_range %}
+                            {% if cours.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}">
+                                        {{ num }}
+                                    </a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if cours.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ cours.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}">
+                                    Suivant
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

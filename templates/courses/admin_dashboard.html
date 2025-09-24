@@ -1,0 +1,274 @@
+<!-- templates/courses/admin_dashboard.html -->
+{% extends 'base.html' %}
+
+{% block title %}Tableau de bord Admin - UETT Plateforme{% endblock %}
+
+{% block breadcrumb %}
+<div class="container mt-3">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'courses:home' %}">Accueil</a></li>
+            <li class="breadcrumb-item active">Tableau de bord Admin</li>
+        </ol>
+    </nav>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+        <h1 class="h2"><i class="bi bi-speedometer2"></i> Tableau de bord Admin</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group me-2">
+                <a href="{% url 'courses:admin_cours_add' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Ajouter un cours
+                </a>
+                <a href="{% url 'courses:admin_universite_add' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-plus-circle"></i> Ajouter une université
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques principales -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Universités
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ stats.total_universites }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-building text-primary" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Total Cours
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ stats.total_cours }}
+                                <small class="text-success">({{ stats.cours_actifs }} actifs)</small>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-journal-text text-success" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Total Téléchargements
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ stats.total_telechargements }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-download text-info" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Total Utilisateurs
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ stats.total_utilisateurs }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-people text-warning" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques et tableaux -->
+    <div class="row">
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Cours les plus téléchargés</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="popularCoursesChart" width="100%" height="40"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Actions rapides</h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'courses:admin_cours_list' %}" class="list-group-item list-group-item-action">
+                            <i class="bi bi-journal-text me-2"></i>Gérer les cours
+                        </a>
+                        <a href="{% url 'courses:admin_universite_list' %}" class="list-group-item list-group-item-action">
+                            <i class="bi bi-building me-2"></i>Gérer les universités
+                        </a>
+                        <a href="/admin/" class="list-group-item list-group-item-action">
+                            <i class="bi bi-gear me-2"></i>Admin Django
+                        </a>
+                        <a href="{% url 'courses:admin_cours_add' %}" class="list-group-item list-group-item-action text-primary">
+                            <i class="bi bi-plus-circle me-2"></i>Ajouter un cours
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cours récents et téléchargements -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Cours récents</h6>
+                </div>
+                <div class="card-body">
+                    {% for cours in cours_recents %}
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="me-3">
+                                {% if cours.type_fichier == 'PDF' %}
+                                    <i class="bi bi-file-earmark-pdf text-danger fs-4"></i>
+                                {% elif cours.type_fichier == 'DOC' %}
+                                    <i class="bi bi-file-earmark-word text-primary fs-4"></i>
+                                {% else %}
+                                    <i class="bi bi-file-earmark text-secondary fs-4"></i>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">
+                                    <a href="{% url 'courses:cours_detail' cours.pk %}" class="text-decoration-none">
+                                        {{ cours.titre|truncatewords:6 }}
+                                    </a>
+                                </h6>
+                                <small class="text-muted">
+                                    {{ cours.niveau.filiere.universite.nom }} - {{ cours.created_at|date:"d/m/Y" }}
+                                </small>
+                            </div>
+                            <div>
+                                <span class="badge bg-secondary">{{ cours.nombre_telechargements }}</span>
+                            </div>
+                        </div>
+                        {% if not forloop.last %}<hr class="my-2">{% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Téléchargements récents</h6>
+                </div>
+                <div class="card-body">
+                    {% for telechargement in telechargements_recents %}
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="me-3">
+                                <i class="bi bi-download text-success fs-4"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">{{ telechargement.cours.titre|truncatewords:5 }}</h6>
+                                <small class="text-muted">
+                                    {% if telechargement.user %}
+                                        Par {{ telechargement.user.username }}
+                                    {% else %}
+                                        Par un visiteur
+                                    {% endif %}
+                                    - {{ telechargement.date_telechargement|date:"d/m H:i" }}
+                                </small>
+                            </div>
+                        </div>
+                        {% if not forloop.last %}<hr class="my-2">{% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Graphique des cours populaires
+const ctx = document.getElementById('popularCoursesChart').getContext('2d');
+const popularCoursesChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: [
+            {% for cours in cours_populaires %}
+                '{{ cours.titre|truncatewords:3|escapejs }}',
+            {% endfor %}
+        ],
+        datasets: [{
+            label: 'Téléchargements',
+            data: [
+                {% for cours in cours_populaires %}
+                    {{ cours.nombre_telechargements }},
+                {% endfor %}
+            ],
+            backgroundColor: 'rgba(44, 90, 160, 0.8)',
+            borderColor: 'rgba(44, 90, 160, 1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+
+<style>
+.border-left-primary {
+    border-left: 4px solid #2c5aa0 !important;
+}
+.border-left-success {
+    border-left: 4px solid #28a745 !important;
+}
+.border-left-info {
+    border-left: 4px solid #17a2b8 !important;
+}
+.border-left-warning {
+    border-left: 4px solid #ffc107 !important;
+}
+</style>
+{% endblock %}
